@@ -1,6 +1,7 @@
 'use client'
 
-import { getApiBase } from './config'
+const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX'
+const KOKORO_SAMPLE_RATE = 24000
 
 export type AmplitudeListener = (level: number) => void
 export type SpeakingListener = (speaking: boolean) => void
@@ -64,6 +65,8 @@ export class JarvisSpeaker {
   private impulse: AudioBuffer | null = null
   private warmed = false
   private inFlight = new Map<string, Promise<AudioBuffer>>()
+  private kokoro: KokoroEngine | null = null
+  private kokoroLoading: Promise<KokoroEngine | null> | null = null
 
   setFxEnabled(enabled: boolean) {
     this.fxEnabled = enabled
@@ -83,15 +86,14 @@ export class JarvisSpeaker {
     return () => this.speakListeners.delete(listener)
   }
 
-  /** Warm AudioContext + TTS path so the first real line starts faster. */
+  /** Warm AudioContext and download the Kokoro weights on first use. */
   async warm() {
     try {
       const ctx = this.ensureContext()
       if (ctx.state === 'suspended') await ctx.resume()
       if (this.warmed) return
       this.warmed = true
-      // Tiny request to open TCP/TLS to agents → Kokoro; discard audio.
-      void this.fetchAudio('Ready.').catch(() => undefined)
+      await this.loadKokoro()
     } catch {
       // ignore
     }
@@ -327,23 +329,20 @@ export class JarvisSpeaker {
       }
     }
 
-    const apiBase = getApiBase()
     try {
-      const res = await fetch(`${apiBase}/jarvis/speak`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice: this.voice }),
-      })
-      const type = res.headers.get('content-type') || ''
-      if (res.ok && type.includes('audio')) {
-        try {
-          const { useJarvisStore } = await import('../store')
-          useJarvisStore.getState().setVoiceProvider('kokoro')
-        } catch {
-          // ignore
+      const tts = await this.loadKokoro()
+      if (tts) {
+        const raw = await tts.generate(text, { voice: this.voice })
+        const samples = raw.audio
+        if (samples?.length) {
+          try {
+            const { useJarvisStore } = await import('../store')
+            useJarvisStore.getState().setVoiceProvider('kokoro')
+          } catch {
+            // ignore
+          }
+          return samplesToBuffer(ctx, samples, raw.sampling_rate || KOKORO_SAMPLE_RATE)
         }
-        const arr = await res.arrayBuffer()
-        return ctx.decodeAudioData(arr.slice(0))
       }
     } catch {
       // browser fallback
@@ -356,6 +355,27 @@ export class JarvisSpeaker {
       // ignore
     }
     return this.synthesizeBrowser(text)
+  }
+
+  private loadKokoro(): Promise<KokoroEngine | null> {
+    if (this.kokoro) return Promise.resolve(this.kokoro)
+    if (this.kokoroLoading) return this.kokoroLoading
+    this.kokoroLoading = (async () => {
+      try {
+        const { KokoroTTS } = await import('kokoro-js')
+        const tts = await KokoroTTS.from_pretrained(KOKORO_MODEL, {
+          dtype: 'fp32',
+          device: 'webgpu',
+        })
+        this.kokoro = tts
+        return tts
+      } catch {
+        return null
+      } finally {
+        this.kokoroLoading = null
+      }
+    })()
+    return this.kokoroLoading
   }
 
   private async synthesizeBrowser(text: string): Promise<AudioBuffer> {
@@ -388,6 +408,20 @@ export class JarvisSpeaker {
     const ctx = this.ensureContext()
     return ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate)
   }
+}
+
+type KokoroEngine = {
+  generate: (
+    text: string,
+    options?: { voice?: string },
+  ) => Promise<{ audio: Float32Array; sampling_rate: number }>
+}
+
+function samplesToBuffer(ctx: AudioContext, samples: Float32Array, sampleRate: number) {
+  const rate = sampleRate || KOKORO_SAMPLE_RATE
+  const buffer = ctx.createBuffer(1, samples.length, rate)
+  buffer.getChannelData(0).set(samples)
+  return buffer
 }
 
 let speakerSingleton: JarvisSpeaker | null = null

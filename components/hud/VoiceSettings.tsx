@@ -19,7 +19,6 @@ export function VoiceSettings() {
   const setVoiceFx = useJarvisStore((s) => s.setVoiceFx)
   const voiceLang = useJarvisStore((s) => s.voiceLang)
   const setVoiceLang = useJarvisStore((s) => s.setVoiceLang)
-  const voiceConfigured = useJarvisStore((s) => s.voiceConfigured)
   const voiceProvider = useJarvisStore((s) => s.voiceProvider)
 
   if (!open) return null
@@ -32,11 +31,11 @@ export function VoiceSettings() {
       <HoloPanel className="w-full max-w-md p-4" title="Voice">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-[11px] text-cyan-300/60">
-            {voiceConfigured === false
-              ? 'Kokoro offline — browser voice fallback'
-              : voiceProvider === 'browser'
-                ? 'Using browser voice'
-                : 'Kokoro ready'}
+            {voiceProvider === 'browser'
+              ? 'Using browser voice'
+              : voiceProvider === 'kokoro'
+                ? 'Speaking in this browser'
+                : 'Voice loads on first speak'}
           </p>
           <button className="text-xs text-cyan-300" onClick={() => setOpen(false)}>
             Close

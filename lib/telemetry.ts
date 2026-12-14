@@ -87,18 +87,12 @@ export async function pollHealth() {
     // ignore
   }
 
-  // Kokoro via agents speak is heavy; probe status voiceConfigured as proxy + optional direct
-  const kokoroUrl = typeof window !== 'undefined'
-    ? (process.env.NEXT_PUBLIC_KOKORO_URL || 'http://localhost:8880')
-    : 'http://localhost:8880'
-  const kokoroMs = await ping(`${kokoroUrl}/health`)
-
   health = {
     agentsMs,
-    kokoroMs,
+    kokoroMs: null,
     modelConfigured: Boolean(status.modelConfigured),
     dockerAvailable: Boolean(status.dockerAvailable),
-    voiceConfigured: Boolean(status.voiceConfigured) || kokoroMs != null,
+    voiceConfigured: Boolean(status.voiceConfigured),
     at: Date.now(),
   }
   emit()

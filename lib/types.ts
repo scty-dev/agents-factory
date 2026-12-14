@@ -1,16 +1,95 @@
-export type {
-  AgentStatus,
-  JarvisEvent,
-  JarvisStatus,
-  MessageKind,
-  MissionPhase,
-  MissionRequest,
-  MissionSummary,
-  PlanTask,
-  AgentDiscipline,
-  RosterMember,
-  TaskStatus,
-} from '../../shared/events'
+export type AgentStatus = 'idle' | 'thinking' | 'working' | 'active' | 'done'
+
+export type TaskStatus =
+  | 'queued'
+  | 'active'
+  | 'review'
+  | 'running'
+  | 'working'
+  | 'done'
+  | 'failed'
+
+export type MissionPhase =
+  | 'briefing'
+  | 'planning'
+  | 'building'
+  | 'verifying'
+  | 'launching'
+  | 'done'
+  | 'failed'
+
+export type MessageKind =
+  | 'discussion'
+  | 'handoff'
+  | 'consult'
+  | 'delegation'
+  | 'report'
+  | 'revision'
+  | 'system'
+
+export type AgentDiscipline = 'orchestrator' | 'product' | 'design' | 'engineer' | 'qa' | 'other'
+
+export interface RosterMember {
+  id: string
+  name: string
+  role: string
+  personality: string
+  color: string
+  tools?: string[]
+  avatar?: string
+  title?: string
+  focus?: string
+  speakingStyle?: string
+  exampleLines?: string[] | string
+  avoid?: string
+  language?: string
+  discipline: AgentDiscipline
+  origin?: 'hosting' | 'team'
+}
+
+export interface PlanTask {
+  id: string
+  title: string
+  ownerId: string
+  dependsOn?: string[]
+  files?: string[]
+  exports?: string
+  imports?: string
+  notes?: string
+}
+
+export type JarvisEvent =
+  | { type: 'mission.started'; missionId: string; brief: string; at?: number }
+  | { type: 'phase.changed'; phase: MissionPhase; at?: number }
+  | { type: 'jarvis.say'; text: string; at?: number }
+  | { type: 'agent.status'; agentId: string; status: AgentStatus; at?: number }
+  | { type: 'agent.activity'; agentId: string; activity: string; at?: number }
+  | { type: 'message'; id: string; from: string; to: string; kind: MessageKind; delta: string; at?: number }
+  | { type: 'plan.ready'; tasks: PlanTask[]; at?: number }
+  | { type: 'task.updated'; taskId: string; status: TaskStatus; at?: number }
+  | { type: 'task.handoff'; taskId: string; from: string; to: string; note: string; at?: number }
+  | { type: 'file.changed'; path: string; agentId: string; at?: number }
+  | { type: 'command.run'; agentId: string; label: string; ok?: boolean; at?: number }
+  | { type: 'app.ready'; url: string; title: string; at?: number }
+  | { type: 'mission.completed'; summary: string; at?: number }
+  | { type: 'error'; message: string; at?: number }
+
+export interface MissionRequest {
+  brief: string
+  roster: RosterMember[]
+  presenterName?: string
+  parentMissionId?: string
+}
+
+export interface JarvisStatus {
+  live: boolean
+  modelConfigured: boolean
+  dockerAvailable: boolean
+  voiceConfigured: boolean
+  model?: string
+}
+
+export type MissionSummary = string
 
 export type FeedKind =
   | 'discussion'
@@ -56,7 +135,7 @@ export interface TaskState {
   title: string
   ownerId: string
   dependsOn: string[]
-  status: 'queued' | 'active' | 'review' | 'done' | 'failed'
+  status: TaskStatus
   files?: string[]
   exports?: string
   imports?: string

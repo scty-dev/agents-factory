@@ -84,12 +84,6 @@ export function FloatingWidgets({ mouse }: { mouse: { x: number; y: number } }) 
               {health?.agentsMs != null ? `${health.agentsMs}ms` : '—'}
             </span>
           </p>
-          <p className="truncate text-[11px] text-cyan-100">
-            Kokoro{' '}
-            <span className="text-cyan-300">
-              {health?.kokoroMs != null ? `${health.kokoroMs}ms` : '—'}
-            </span>
-          </p>
         </div>
       </div>
 
