@@ -1,0 +1,472 @@
+[
+  {
+    "type": "mission.started",
+    "missionId": "demo-mission",
+    "brief": "{{brief}}"
+  },
+  {
+    "type": "phase.changed",
+    "phase": "briefing"
+  },
+  {
+    "type": "message",
+    "id": "brief-locked",
+    "from": "jarvis",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Brief locked: Translator Tehnic ↔ Birocrație ↔ Executiv with OpenAI Settings page."
+  },
+  {
+    "type": "jarvis.say",
+    "text": "Brief locked. Construction is underway."
+  },
+  {
+    "type": "phase.changed",
+    "phase": "planning"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "nova",
+    "status": "thinking"
+  },
+  {
+    "type": "message",
+    "id": "m1",
+    "from": "nova",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "I will lock three modes only — if it is not in the brief, it is out of scope."
+  },
+  {
+    "type": "agent.status",
+    "agentId": "nova",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "nova",
+    "activity": ""
+  },
+  {
+    "type": "agent.status",
+    "agentId": "pixel",
+    "status": "thinking"
+  },
+  {
+    "type": "message",
+    "id": "m2",
+    "from": "pixel",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Fine — but contrast first, then chrome. No neon clutter on this one."
+  },
+  {
+    "type": "agent.status",
+    "agentId": "pixel",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "pixel",
+    "activity": ""
+  },
+  {
+    "type": "agent.status",
+    "agentId": "bolt",
+    "status": "thinking"
+  },
+  {
+    "type": "message",
+    "id": "m3",
+    "from": "bolt",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "App shell first, polish later — I will wire state and keep it boring."
+  },
+  {
+    "type": "agent.status",
+    "agentId": "bolt",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "bolt",
+    "activity": ""
+  },
+  {
+    "type": "agent.status",
+    "agentId": "spark",
+    "status": "thinking"
+  },
+  {
+    "type": "message",
+    "id": "m4",
+    "from": "spark",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "I will own the mode prompts and the missing-key banner — keyboard path included."
+  },
+  {
+    "type": "agent.status",
+    "agentId": "spark",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "spark",
+    "activity": ""
+  },
+  {
+    "type": "agent.status",
+    "agentId": "lens",
+    "status": "thinking"
+  },
+  {
+    "type": "message",
+    "id": "m5",
+    "from": "lens",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "I will break the empty state and a bad API key on purpose before we ship."
+  },
+
+  {
+    "type": "agent.status",
+    "agentId": "lens",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "lens",
+    "activity": ""
+  },
+  {
+    "type": "plan.ready",
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Define translator modes and Settings requirement",
+        "ownerId": "nova",
+        "dependsOn": [],
+        "files": ["src/App.tsx"]
+      },
+      {
+        "id": "t2",
+        "title": "Institutional blue/slate theme",
+        "ownerId": "pixel",
+        "dependsOn": ["t1"],
+        "files": ["src/index.css"]
+      },
+      {
+        "id": "t3",
+        "title": "Translator workspace UI shell",
+        "ownerId": "bolt",
+        "dependsOn": ["t2"],
+        "files": ["src/Translator.tsx"]
+      },
+      {
+        "id": "t4",
+        "title": "OpenAI client + Settings page",
+        "ownerId": "spark",
+        "dependsOn": ["t3"],
+        "files": ["src/Settings.tsx", "src/openai.ts"]
+      },
+      {
+        "id": "t5",
+        "title": "Verify build and key banner",
+        "ownerId": "lens",
+        "dependsOn": ["t4"],
+        "files": ["src/main.tsx"]
+      }
+    ]
+  },
+  {
+    "type": "message",
+    "id": "consult-q1",
+    "from": "bolt",
+    "to": "pixel",
+    "kind": "consult",
+    "delta": "Mode buttons as tabs or three equal primary actions?"
+  },
+  {
+    "type": "message",
+    "id": "consult-a1",
+    "from": "pixel",
+    "to": "bolt",
+    "kind": "consult",
+    "delta": "Three equal primary actions — consultants should see all modes at once."
+  },
+  {
+    "type": "command.run",
+    "agentId": "jarvis",
+    "label": "Sandbox online",
+    "ok": true
+  },
+  {
+    "type": "message",
+    "id": "m6",
+    "from": "nova",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Plan locked: Translator with Settings. Five tasks."
+  },
+  {
+    "type": "phase.changed",
+    "phase": "building"
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t1",
+    "status": "active"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "nova",
+    "status": "working"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "nova",
+    "activity": "Defining modes"
+  },
+  {
+    "type": "message",
+    "id": "m7",
+    "from": "nova",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Nova taking scope. Primary flows: paste → mode → translate, plus Settings for the key."
+  },
+  {
+    "type": "file.changed",
+    "agentId": "nova",
+    "path": "src/App.tsx"
+  },
+  {
+    "type": "task.handoff",
+    "taskId": "t1",
+    "from": "nova",
+    "to": "pixel",
+    "note": "Scope locked — design the surface."
+  },
+  {
+    "type": "message",
+    "id": "m8",
+    "from": "nova",
+    "to": "pixel",
+    "kind": "handoff",
+    "delta": "You're up for the institutional palette."
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t1",
+    "status": "done"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "nova",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "nova",
+    "activity": ""
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t2",
+    "status": "active"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "pixel",
+    "status": "working"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "pixel",
+    "activity": "Theme tokens"
+  },
+  {
+    "type": "file.changed",
+    "agentId": "pixel",
+    "path": "src/index.css"
+  },
+  {
+    "type": "task.handoff",
+    "taskId": "t2",
+    "from": "pixel",
+    "to": "bolt",
+    "note": "Palette ready — build the shell."
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t2",
+    "status": "done"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "pixel",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "pixel",
+    "activity": ""
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t3",
+    "status": "active"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "bolt",
+    "status": "working"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "bolt",
+    "activity": "Translator shell"
+  },
+  {
+    "type": "file.changed",
+    "agentId": "bolt",
+    "path": "src/Translator.tsx"
+  },
+  {
+    "type": "task.handoff",
+    "taskId": "t3",
+    "from": "bolt",
+    "to": "spark",
+    "note": "Shell ready — wire OpenAI + Settings."
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t3",
+    "status": "done"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "bolt",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "bolt",
+    "activity": ""
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t4",
+    "status": "active"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "spark",
+    "status": "working"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "spark",
+    "activity": "OpenAI + Settings"
+  },
+  {
+    "type": "file.changed",
+    "agentId": "spark",
+    "path": "src/Settings.tsx"
+  },
+  {
+    "type": "file.changed",
+    "agentId": "spark",
+    "path": "src/openai.ts"
+  },
+  {
+    "type": "task.handoff",
+    "taskId": "t4",
+    "from": "spark",
+    "to": "lens",
+    "note": "AI wiring done — verify build."
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t4",
+    "status": "done"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "spark",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "spark",
+    "activity": ""
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t5",
+    "status": "active"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "lens",
+    "status": "working"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "lens",
+    "activity": "Build verify"
+  },
+  {
+    "type": "file.changed",
+    "agentId": "lens",
+    "path": "src/main.tsx"
+  },
+  {
+    "type": "phase.changed",
+    "phase": "verifying"
+  },
+  {
+    "type": "command.run",
+    "agentId": "lens",
+    "label": "npm run build",
+    "ok": true
+  },
+  {
+    "type": "task.updated",
+    "taskId": "t5",
+    "status": "done"
+  },
+  {
+    "type": "agent.status",
+    "agentId": "lens",
+    "status": "done"
+  },
+  {
+    "type": "agent.activity",
+    "agentId": "lens",
+    "activity": ""
+  },
+  {
+    "type": "phase.changed",
+    "phase": "launching"
+  },
+  {
+    "type": "app.ready",
+    "url": "/demo/app/index.html",
+    "title": "Translator Tehnic ↔ Birocrație ↔ Executiv"
+  },
+  {
+    "type": "jarvis.say",
+    "text": "Emil, the application is ready. Open Settings and paste your OpenAI key so you can use it."
+  },
+  {
+    "type": "phase.changed",
+    "phase": "done"
+  },
+  {
+    "type": "mission.completed",
+    "summary": "Translator Tehnic ↔ Birocrație ↔ Executiv delivered with OpenAI Settings page."
+  }
+]

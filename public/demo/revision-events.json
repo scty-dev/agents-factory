@@ -1,0 +1,128 @@
+[
+  { "t": 0, "type": "mission.started", "missionId": "rev-1", "brief": "{{brief}}" },
+  { "t": 200, "type": "phase.changed", "phase": "briefing" },
+  {
+    "t": 400,
+    "type": "jarvis.say",
+    "text": "Applying your changes now."
+  },
+  {
+    "t": 900,
+    "type": "message",
+    "id": "rev-brief",
+    "from": "jarvis",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Brief locked: {{brief}}"
+  },
+  {
+    "t": 1100,
+    "type": "jarvis.say",
+    "text": "Brief locked. Construction is underway."
+  },
+  { "t": 1200, "type": "phase.changed", "phase": "planning" },
+  {
+    "t": 1600,
+    "type": "message",
+    "id": "rev-m1",
+    "from": "nova",
+    "to": "team",
+    "kind": "discussion",
+    "delta": "Dark mode revision — two tickets: theme tokens and App shell contrast."
+  },
+  {
+    "t": 2400,
+    "type": "plan.ready",
+    "tasks": [
+      {
+        "id": "r1",
+        "title": "Dark theme tokens",
+        "ownerId": "pixel",
+        "dependsOn": [],
+        "files": ["src/index.css"]
+      },
+      {
+        "id": "r2",
+        "title": "Apply dark surfaces",
+        "ownerId": "bolt",
+        "dependsOn": ["r1"],
+        "files": ["src/App.tsx"]
+      },
+      {
+        "id": "r3",
+        "title": "Verify contrast",
+        "ownerId": "lens",
+        "dependsOn": ["r2"],
+        "files": []
+      }
+    ]
+  },
+  { "t": 2800, "type": "phase.changed", "phase": "building" },
+  { "t": 3000, "type": "task.updated", "taskId": "r1", "status": "running" },
+  {
+    "t": 3200,
+    "type": "agent.activity",
+    "agentId": "pixel",
+    "activity": "Darkening palette"
+  },
+  {
+    "t": 3600,
+    "type": "file.changed",
+    "path": "src/index.css",
+    "agentId": "pixel"
+  },
+  { "t": 4000, "type": "task.updated", "taskId": "r1", "status": "done" },
+  {
+    "t": 4200,
+    "type": "task.handoff",
+    "taskId": "r1",
+    "from": "pixel",
+    "to": "bolt",
+    "note": "Theme tokens ready — apply to surfaces."
+  },
+  { "t": 4500, "type": "task.updated", "taskId": "r2", "status": "running" },
+  {
+    "t": 4800,
+    "type": "file.changed",
+    "path": "src/App.tsx",
+    "agentId": "bolt"
+  },
+  { "t": 5200, "type": "task.updated", "taskId": "r2", "status": "done" },
+  { "t": 5400, "type": "task.updated", "taskId": "r3", "status": "running" },
+  {
+    "t": 5600,
+    "type": "message",
+    "id": "rev-m2",
+    "from": "lens",
+    "to": "team",
+    "kind": "report",
+    "delta": "Contrast checks look good on slate/cyan dark surfaces."
+  },
+  { "t": 6000, "type": "task.updated", "taskId": "r3", "status": "done" },
+  { "t": 6300, "type": "phase.changed", "phase": "verifying" },
+  {
+    "t": 6600,
+    "type": "command.run",
+    "agentId": "jarvis",
+    "label": "npm run build",
+    "ok": true
+  },
+  { "t": 7000, "type": "phase.changed", "phase": "launching" },
+  {
+    "t": 7400,
+    "type": "app.ready",
+    "url": "/demo/app/index.html?theme=dark",
+    "title": "Translator · Dark"
+  },
+  {
+    "t": 7800,
+    "type": "jarvis.say",
+    "text": "Emil, dark mode is live. Open Settings and paste your OpenAI key so you can use it."
+  },
+  {
+    "t": 8200,
+    "type": "mission.completed",
+    "summary": "Dark mode revision complete."
+  },
+  { "t": 8400, "type": "phase.changed", "phase": "done" }
+]

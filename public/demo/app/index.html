@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Translator Tehnic ↔ Birocrație ↔ Executiv</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f7fb;
+        --panel: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #dbe3ef;
+        --blue: #1d4ed8;
+        --blue-soft: #eff4ff;
+        --slate: #334155;
+        --warn: #9a3412;
+        --warn-bg: #fff7ed;
+        --header-bg: rgba(255,255,255,0.82);
+        --page-bg:
+          radial-gradient(ellipse at 10% 0%, #dbeafe 0%, transparent 45%),
+          linear-gradient(180deg, #eef3f9, var(--bg));
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #020617;
+        --panel: #0f172a;
+        --ink: #e2e8f0;
+        --muted: #94a3b8;
+        --line: #1e293b;
+        --blue: #38bdf8;
+        --blue-soft: #0c4a6e;
+        --slate: #cbd5e1;
+        --warn: #fdba74;
+        --warn-bg: #431407;
+        --header-bg: rgba(2,6,23,0.9);
+        --page-bg:
+          radial-gradient(ellipse at 10% 0%, #0c4a6e 0%, transparent 45%),
+          linear-gradient(180deg, #020617, #0b1220);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.1rem 1.4rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--header-bg);
+        backdrop-filter: blur(8px);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.05rem;
+        letter-spacing: 0.02em;
+        color: var(--slate);
+      }
+      h1 span { color: var(--blue); font-weight: 700; }
+      nav { display: flex; gap: 0.5rem; }
+      button, .btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 0.55rem 0.9rem;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      button.active {
+        background: var(--blue-soft);
+        border-color: #93c5fd;
+        color: var(--blue);
+        font-weight: 600;
+      }
+      button:disabled { opacity: 0.55; cursor: wait; }
+      main { max-width: 980px; margin: 0 auto; padding: 1.25rem; }
+      .banner {
+        display: none;
+        margin-bottom: 1rem;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        background: var(--warn-bg);
+        color: var(--warn);
+        border: 1px solid #fdba74;
+      }
+      .banner.show { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 1rem;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+      }
+      label {
+        display: block;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.45rem;
+      }
+      textarea, input[type="password"], input[type="text"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        font: inherit;
+        background: #fbfdff;
+        color: var(--ink);
+        resize: vertical;
+      }
+      textarea { min-height: 180px; }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin-top: 0.85rem;
+      }
+      .result {
+        margin-top: 1rem;
+        white-space: pre-wrap;
+        line-height: 1.55;
+        min-height: 120px;
+      }
+      .hidden { display: none !important; }
+      .hint { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; }
+      .settings-grid { display: grid; gap: 0.85rem; max-width: 480px; }
+      @media (max-width: 720px) {
+        .modes { grid-template-columns: 1fr; }
+        header { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><span>Translator</span> Tehnic ↔ Birocrație ↔ Executiv</h1>
+      <nav>
+        <button type="button" id="nav-home" class="active">Translator</button>
+        <button type="button" id="nav-settings">Settings</button>
+      </nav>
+    </header>
+
+    <main>
+      <div id="key-banner" class="banner">
+        <span>OpenAI key missing — add it in Settings to run translations.</span>
+        <button type="button" id="banner-settings" class="primary">Open Settings</button>
+      </div>
+
+      <section id="view-home">
+        <p class="hint">Paste a message, choose a mode, and get a translation suited for tech teams or institutional decision-makers.</p>
+        <div class="modes">
+          <button type="button" class="mode active" data-mode="tech-exec">Tech → Executiv</button>
+          <button type="button" class="mode" data-mode="bureau-bullets">Birocrație → 3 bullets</button>
+          <button type="button" class="mode" data-mode="exec-tech">Executiv → Tech</button>
+        </div>
+        <div class="panel">
+          <label for="input">Input</label>
+          <textarea id="input" placeholder="Paste the technical note, wooden email, or executive request…"></textarea>
+          <div class="actions">
+            <button type="button" id="clear">Clear</button>
+            <button type="button" id="translate" class="primary">Translate</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:1rem">
+          <label>Result</label>
+          <div id="result" class="result">Ready when you are.</div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="hidden">
+        <p class="hint">Your OpenAI key stays in this browser (localStorage) and is sent only to api.openai.com.</p>
+        <div class="panel settings-grid">
+          <div>
+            <label for="api-key">OpenAI API key</label>
+            <input id="api-key" type="password" autocomplete="off" placeholder="sk-…" />
+          </div>
+          <div class="actions" style="justify-content:flex-start;margin:0">
+            <button type="button" id="save-key" class="primary">Save key</button>
+            <button type="button" id="clear-key">Delete key</button>
+          </div>
+          <p id="key-status" class="hint" style="margin:0"></p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const KEY = 'openai_api_key'
+      const modes = {
+        'tech-exec': {
+          system:
+            'You convert dry technical messages (tickets, APIs, bugs) into polite, clear Romanian updates suitable for a ministry director. No IT jargon. Keep it concise and respectful.',
+        },
+        'bureau-bullets': {
+          system:
+            'You distill long wooden institutional Romanian/English emails into exactly 3 clear bullet points of what the client actually wants. Be concrete.',
+        },
+        'exec-tech': {
+          system:
+            'You convert executive/administrative language into a concise technical brief for engineers: goals, constraints, and concrete asks. Use plain technical language.',
+        },
+      }
+
+      let mode = 'tech-exec'
+      const $ = (id) => document.getElementById(id)
+
+      function hasKey() {
+        return Boolean(localStorage.getItem(KEY))
+      }
+
+      function refreshBanner() {
+        $('key-banner').classList.toggle('show', !hasKey())
+        $('key-status').textContent = hasKey()
+          ? 'Key saved (masked). You can replace or delete it.'
+          : 'No key saved yet.'
+        if (hasKey()) {
+          const k = localStorage.getItem(KEY) || ''
+          $('api-key').value = k.length > 8 ? k.slice(0, 3) + '••••••••' + k.slice(-4) : '••••••••'
+          $('api-key').dataset.masked = '1'
+        } else {
+          $('api-key').value = ''
+          delete $('api-key').dataset.masked
+        }
+      }
+
+      function show(view) {
+        $('view-home').classList.toggle('hidden', view !== 'home')
+        $('view-settings').classList.toggle('hidden', view !== 'settings')
+        $('nav-home').classList.toggle('active', view === 'home')
+        $('nav-settings').classList.toggle('active', view === 'settings')
+      }
+
+      document.querySelectorAll('.mode').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode
+          document.querySelectorAll('.mode').forEach((b) => b.classList.toggle('active', b === btn))
+        })
+      })
+
+      $('nav-home').onclick = () => show('home')
+      $('nav-settings').onclick = () => show('settings')
+      $('banner-settings').onclick = () => show('settings')
+      $('clear').onclick = () => {
+        $('input').value = ''
+        $('result').textContent = 'Ready when you are.'
+      }
+
+      $('api-key').addEventListener('focus', () => {
+        if ($('api-key').dataset.masked === '1') {
+          $('api-key').value = ''
+          delete $('api-key').dataset.masked
+        }
+      })
+
+      $('save-key').onclick = () => {
+        const value = $('api-key').value.trim()
+        if (!value || value.includes('•')) {
+          $('key-status').textContent = 'Enter a full API key to save.'
+          return
+        }
+        localStorage.setItem(KEY, value)
+        refreshBanner()
+        $('key-status').textContent = 'Key saved.'
+      }
+
+      $('clear-key').onclick = () => {
+        localStorage.removeItem(KEY)
+        refreshBanner()
+      }
+
+      $('translate').onclick = async () => {
+        const text = $('input').value.trim()
+        if (!text) {
+          $('result').textContent = 'Paste some text first.'
+          return
+        }
+        const apiKey = localStorage.getItem(KEY)
+        if (!apiKey) {
+          refreshBanner()
+          show('settings')
+          $('result').textContent = 'Add your OpenAI key in Settings first.'
+          return
+        }
+
+        $('translate').disabled = true
+        $('result').textContent = 'Translating…'
+        try {
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + apiKey,
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              temperature: 0.3,
+              messages: [
+                { role: 'system', content: modes[mode].system },
+                { role: 'user', content: text },
+              ],
+            }),
+          })
+          if (!res.ok) {
+            const err = await res.text()
+            throw new Error('OpenAI error ' + res.status + ': ' + err.slice(0, 180))
+          }
+          const data = await res.json()
+          $('result').textContent =
+            data.choices?.[0]?.message?.content?.trim() || 'No content returned.'
+        } catch (error) {
+          $('result').textContent = error instanceof Error ? error.message : String(error)
+        } finally {
+          $('translate').disabled = false
+        }
+      }
+
+      const params = new URLSearchParams(location.search)
+      if (params.get('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        document.title = 'Translator · Dark'
+      }
+
+      refreshBanner()
+      show('home')
+    </script>
+  </body>
+</html>
