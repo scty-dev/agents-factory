@@ -10,6 +10,8 @@ export type TaskStatus =
   | 'failed'
 
 export type MissionPhase =
+  | 'standby'
+  | 'conversation'
   | 'briefing'
   | 'planning'
   | 'building'

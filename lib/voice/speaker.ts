@@ -360,13 +360,13 @@ export class JarvisSpeaker {
   private loadKokoro(): Promise<KokoroEngine | null> {
     if (this.kokoro) return Promise.resolve(this.kokoro)
     if (this.kokoroLoading) return this.kokoroLoading
-    this.kokoroLoading = (async () => {
+    const pending = (async () => {
       try {
         const { KokoroTTS } = await import('kokoro-js')
-        const tts = await KokoroTTS.from_pretrained(KOKORO_MODEL, {
+        const tts = (await KokoroTTS.from_pretrained(KOKORO_MODEL, {
           dtype: 'fp32',
           device: 'webgpu',
-        })
+        })) as KokoroEngine
         this.kokoro = tts
         return tts
       } catch {
@@ -375,7 +375,8 @@ export class JarvisSpeaker {
         this.kokoroLoading = null
       }
     })()
-    return this.kokoroLoading
+    this.kokoroLoading = pending
+    return pending
   }
 
   private async synthesizeBrowser(text: string): Promise<AudioBuffer> {

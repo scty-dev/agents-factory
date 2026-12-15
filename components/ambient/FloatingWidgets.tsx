@@ -95,7 +95,7 @@ export function FloatingWidgets({ mouse }: { mouse: { x: number; y: number } }) 
           <p className="holo-label mb-1">Services</p>
           {[
             ['Model', backendLive || health?.modelConfigured],
-            ['Docker', dockerAvailable ?? health?.dockerAvailable],
+            ['Sandbox', dockerAvailable ?? health?.dockerAvailable],
             ['Voice', voiceConfigured ?? health?.voiceConfigured],
           ].map(([label, ok]) => (
             <p key={String(label)} className="flex items-center gap-2 text-[11px] text-cyan-100/80">

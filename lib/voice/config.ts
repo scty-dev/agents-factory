@@ -3,7 +3,9 @@ export function getPresenterName() {
 }
 
 export function getApiBase() {
-  return process.env.NEXT_PUBLIC_JARVIS_API_URL || 'http://localhost:4111'
+  const configured = process.env.NEXT_PUBLIC_JARVIS_API_URL
+  if (configured) return configured.replace(/\/$/, '')
+  return ''
 }
 
 export function greetingForHour(hour = new Date().getHours()): 'morning' | 'afternoon' | 'evening' {

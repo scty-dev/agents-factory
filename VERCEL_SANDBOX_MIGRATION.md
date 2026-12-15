@@ -1,6 +1,6 @@
 # Vercel sandbox migration
 
-Nothing in this note is implemented beyond the voice swap and the stale-path cleanup. The sandbox routes are still to build.
+Voice, the stale-path cleanup, and the Node route handlers are in this branch. Sandbox previews run when Vercel credentials are present. Without them, run still streams a mission and serves the preview from this app.
 
 ## Decision
 
@@ -58,7 +58,7 @@ The HUD "Docker" light becomes a sandbox-auth light: true when the server can cr
 
 **Duration.** A sandbox session can last 45 minutes on Hobby and 24 hours on Pro. The Node function in front of it cannot. The default is 300 seconds on every plan, 800 seconds on Pro, 1800 seconds in the extended beta. `run` should set `maxDuration` as high as the plan allows, stream events while the function is alive, and let the client reconnect to `GET /jarvis/missions/:id` if the stream ends before the mission does. The sandbox keeps running after the function returns.
 
-## File-level changes still to build
+## File-level changes in this branch
 
 - `package.json` — add `@vercel/sandbox`. `kokoro-js` is already added.
 - `next.config.ts` — remove the rewrite to `localhost:4111`. A rewrite would steal the new routes.
