@@ -12,6 +12,7 @@ function escapeHtml(value: string) {
 }
 
 export function previewHtml(brief: string, title: string) {
+  const notes = /note/i.test(brief)
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -19,16 +20,64 @@ export function previewHtml(brief: string, title: string) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)}</title>
   <style>
-    body { margin: 0; font-family: Georgia, serif; background: #0f172a; color: #e2e8f0; }
-    main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
-    h1 { font-weight: 500; letter-spacing: -0.03em; }
-    p { line-height: 1.6; color: #cbd5e1; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0b1220; color: #e2e8f0; }
+    main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; letter-spacing: -0.03em; }
+    p.brief { color: #94a3b8; line-height: 1.5; }
+    form { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
+    input { flex: 1; border: 1px solid #334155; background: #111827; color: #f8fafc; border-radius: 0.6rem; padding: 0.75rem 0.9rem; }
+    button { border: 0; border-radius: 0.6rem; background: #22d3ee; color: #082f49; font-weight: 650; padding: 0 1rem; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+    li { background: #111827; border: 1px solid #1e293b; border-radius: 0.7rem; padding: 0.8rem 0.9rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>${escapeHtml(title)}</h1>
-    <p>${escapeHtml(brief)}</p>
+    <p class="brief">${escapeHtml(brief)}</p>
+    ${
+      notes
+        ? `<form id="add">
+      <input id="text" placeholder="Write a note" autocomplete="off" />
+      <button type="submit">Add</button>
+    </form>
+    <ul id="list"></ul>
+    <script>
+      const key = 'jarvis-notes'
+      const list = document.getElementById('list')
+      const input = document.getElementById('text')
+      const read = () => { try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] } }
+      const paint = (items) => { list.innerHTML = items.map((item) => '<li>' + item.replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</li>').join('') }
+      paint(read())
+      document.getElementById('add').addEventListener('submit', (event) => {
+        event.preventDefault()
+        const value = input.value.trim()
+        if (!value) return
+        const items = [value, ...read()]
+        localStorage.setItem(key, JSON.stringify(items))
+        input.value = ''
+        paint(items)
+      })
+    </script>`
+        : `<form id="add">
+      <input id="text" placeholder="Type something" autocomplete="off" />
+      <button type="submit">Save</button>
+    </form>
+    <ul id="list"></ul>
+    <script>
+      const list = document.getElementById('list')
+      const input = document.getElementById('text')
+      document.getElementById('add').addEventListener('submit', (event) => {
+        event.preventDefault()
+        const value = input.value.trim()
+        if (!value) return
+        const item = document.createElement('li')
+        item.textContent = value
+        list.prepend(item)
+        input.value = ''
+      })
+    </script>`
+    }
   </main>
 </body>
 </html>`

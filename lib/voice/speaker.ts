@@ -330,7 +330,7 @@ export class JarvisSpeaker {
     }
 
     try {
-      const tts = await this.loadKokoro()
+      const tts = await this.kokoroReady(2500)
       if (tts) {
         const raw = await tts.generate(text, { voice: this.voice })
         const samples = raw.audio
@@ -355,6 +355,18 @@ export class JarvisSpeaker {
       // ignore
     }
     return this.synthesizeBrowser(text)
+  }
+
+  private kokoroReady(timeoutMs: number): Promise<KokoroEngine | null> {
+    if (this.kokoro) return Promise.resolve(this.kokoro)
+    const load = this.loadKokoro()
+    return new Promise((resolve) => {
+      const timer = window.setTimeout(() => resolve(this.kokoro), timeoutMs)
+      void load.then((engine) => {
+        window.clearTimeout(timer)
+        resolve(engine)
+      })
+    })
   }
 
   private loadKokoro(): Promise<KokoroEngine | null> {

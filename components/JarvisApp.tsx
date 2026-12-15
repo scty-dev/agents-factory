@@ -323,13 +323,12 @@ export function JarvisApp() {
           { role: 'assistant', content: reply.reply },
         ]
         lastSpoken.current = ''
-        // Kick TTS first, then show the line — reduces perceived lag.
         const spoken = speak(reply.reply)
         appendChatTurn('jarvis', reply.reply)
-        await spoken
 
         if (reply.done && reply.brief?.trim()) {
           chatBusy.current = false
+          void spoken
           if (mode === 'revision') {
             void startRevision(reply.brief.trim())
           } else {
@@ -337,6 +336,8 @@ export function JarvisApp() {
           }
           return
         }
+
+        await spoken
 
         chatBusy.current = false
         await resumeListening()
