@@ -20,10 +20,17 @@ export function previewHtml(brief: string, title: string) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)}</title>
   <style>
-    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0b1220; color: #e2e8f0; }
-    main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-    h1 { margin: 0 0 0.5rem; font-size: 2rem; letter-spacing: -0.03em; }
-    p.brief { color: #94a3b8; line-height: 1.5; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #070b14; color: #e2e8f0; }
+    main { max-width: 56rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+    .hero { padding: 5.5rem 0 3rem; }
+    .eyebrow { margin: 0 0 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.75rem; color: #67e8f9; }
+    h1 { margin: 0; max-width: 16ch; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 0.95; letter-spacing: -0.04em; }
+    .lead, p.brief { max-width: 38rem; color: #94a3b8; line-height: 1.6; font-size: 1.05rem; }
+    .cta { display: inline-block; margin-top: 1.5rem; background: #22d3ee; color: #082f49; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 0.8rem 1.2rem; }
+    .points { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    article { background: #111827; border: 1px solid #1e293b; border-radius: 0.9rem; padding: 1rem 1.1rem; }
+    article h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+    article p { margin: 0; color: #cbd5e1; line-height: 1.5; }
     form { display: flex; gap: 0.5rem; margin: 1.5rem 0; }
     input { flex: 1; border: 1px solid #334155; background: #111827; color: #f8fafc; border-radius: 0.6rem; padding: 0.75rem 0.9rem; }
     button { border: 0; border-radius: 0.6rem; background: #22d3ee; color: #082f49; font-weight: 650; padding: 0 1rem; cursor: pointer; }
@@ -59,24 +66,17 @@ export function previewHtml(brief: string, title: string) {
         paint(items)
       })
     </script>`
-        : `<form id="add">
-      <input id="text" placeholder="Type something" autocomplete="off" />
-      <button type="submit">Save</button>
-    </form>
-    <ul id="list"></ul>
-    <script>
-      const list = document.getElementById('list')
-      const input = document.getElementById('text')
-      document.getElementById('add').addEventListener('submit', (event) => {
-        event.preventDefault()
-        const value = input.value.trim()
-        if (!value) return
-        const item = document.createElement('li')
-        item.textContent = value
-        list.prepend(item)
-        input.value = ''
-      })
-    </script>`
+        : `<section class="hero">
+      <p class="eyebrow">Exported preview</p>
+      <h1>${escapeHtml(title)}</h1>
+      <p class="lead">${escapeHtml(brief)}</p>
+      <a class="cta" href="#start">Get started</a>
+    </section>
+    <section class="points" id="start">
+      <article><h2>Clear offer</h2><p>The page states what this product is in one sentence.</p></article>
+      <article><h2>One action</h2><p>Visitors have a single next step instead of a form buried in the copy.</p></article>
+      <article><h2>Ready to share</h2><p>This file is the exported landing page behind the preview URL.</p></article>
+    </section>`
     }
   </main>
 </body>
@@ -122,7 +122,7 @@ export async function runMission(
   let previewUrl = `/preview/${id}`
   if (await sandboxConfigured()) {
     try {
-      previewUrl = await bootSandboxPreview(`jarvis-${id}`, html)
+      previewUrl = await bootSandboxPreview(`jarvis-${id}`, brief)
     } catch (error) {
       emit({
         type: 'error',
