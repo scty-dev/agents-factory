@@ -1,11 +1,11 @@
 import { gatewayToken, sandboxConfigured } from '@/lib/sandbox/auth'
 
 export async function GET() {
-  const gateway = Boolean(gatewayToken())
+  const gateway = Boolean(await gatewayToken())
   return Response.json({
     live: true,
     modelConfigured: true,
-    dockerAvailable: sandboxConfigured(),
+    dockerAvailable: await sandboxConfigured(),
     voiceConfigured: true,
     model: gateway ? 'ai-gateway' : 'local',
   })

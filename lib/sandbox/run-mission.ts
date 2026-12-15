@@ -120,7 +120,7 @@ export async function runMission(
   emit({ type: 'command.run', agentId: owner, label: 'Start preview server', ok: true })
 
   let previewUrl = `/preview/${id}`
-  if (sandboxConfigured()) {
+  if (await sandboxConfigured()) {
     try {
       previewUrl = await bootSandboxPreview(`jarvis-${id}`, html)
     } catch (error) {

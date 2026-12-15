@@ -1,3 +1,5 @@
+import { headers } from 'next/headers'
+
 export function sandboxCredentials():
   | { token: string; teamId: string; projectId: string }
   | undefined {
@@ -8,11 +10,22 @@ export function sandboxCredentials():
   return undefined
 }
 
-/** True when this process can call the Sandbox API (Vercel OIDC or explicit token). */
-export function sandboxConfigured(): boolean {
-  return Boolean(process.env.VERCEL_OIDC_TOKEN || sandboxCredentials())
+/** Runtime OIDC arrives on the request, not as VERCEL_OIDC_TOKEN. */
+export async function requestOidcToken(): Promise<string> {
+  if (process.env.VERCEL_OIDC_TOKEN) return process.env.VERCEL_OIDC_TOKEN
+  try {
+    const incoming = await headers()
+    return incoming.get('x-vercel-oidc-token') || ''
+  } catch {
+    return ''
+  }
 }
 
-export function gatewayToken(): string {
-  return process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || ''
+/** True when this process can call the Sandbox API (Vercel OIDC or explicit token). */
+export async function sandboxConfigured(): Promise<boolean> {
+  return Boolean((await requestOidcToken()) || sandboxCredentials())
+}
+
+export async function gatewayToken(): Promise<string> {
+  return process.env.AI_GATEWAY_API_KEY || (await requestOidcToken())
 }

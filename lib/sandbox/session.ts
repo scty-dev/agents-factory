@@ -1,5 +1,5 @@
 import { Sandbox } from '@vercel/sandbox'
-import { sandboxConfigured, sandboxCredentials } from './auth'
+import { requestOidcToken, sandboxConfigured, sandboxCredentials } from './auth'
 
 async function servePreview(sandbox: Sandbox, html: string) {
   await sandbox.writeFiles([
@@ -27,9 +27,12 @@ async function waitForPort(sandbox: Sandbox) {
 
 /** Boot or resume a named sandbox and return its public preview URL. */
 export async function bootSandboxPreview(name: string, html: string): Promise<string> {
-  if (!sandboxConfigured()) {
+  if (!(await sandboxConfigured())) {
     throw new Error('Sandbox credentials are not configured')
   }
+
+  const oidc = await requestOidcToken()
+  if (oidc) process.env.VERCEL_OIDC_TOKEN = oidc
 
   const creds = sandboxCredentials()
   const sandbox = await Sandbox.getOrCreate({

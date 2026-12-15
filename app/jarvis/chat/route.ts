@@ -6,7 +6,7 @@ type ChatBody = ChatOptions & {
 }
 
 async function gatewayChat(messages: GatewayMessage[], opts: ChatOptions) {
-  const token = gatewayToken()
+  const token = await gatewayToken()
   if (!token) return null
 
   const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
